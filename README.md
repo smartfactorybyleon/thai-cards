@@ -1,5 +1,8 @@
 # 泰语生活词卡 🇹🇭
 
+> ⚠️ **这是 `thai-readtime` 分支，只用于 GitHub Pages 发布，不要在这里改代码。**
+> 源码在 `main` 分支；这个分支的内容是 `main` 的源码 + 构建出来的网站（`site/` 内容）。
+
 泰国人日常真实使用的泰语词、搭配和短句，**按场景分组**，每条都带：
 
 - 泰语原文（含常用句尾语气词，如 ครับ / ค่ะ / นะ）
@@ -10,10 +13,13 @@
 
 ## 在线版
 
-直接打开：**https://thai-cards-6li.pages.dev**
+直接打开：**https://smartfactorybyleon.github.io/thai-cards/**
 
 - 手机上可以用，带搜索、场景筛选、连播、收藏
-- 音频按需加载，第二次打开走浏览器缓存，基本不费流量
+- 顶栏「**跟读**」：例句按词切块，① 逐词点读 ② 整句连读，播放时滑块跟着当前词走
+- 音频按需加载，第二次打开走浏览器缓存
+
+音频文件存放在仓库根目录 `audio/`，页面直接引用（与页面同源，不需要额外配置）。
 
 ## 数据
 
@@ -23,28 +29,24 @@
 | `data/data.json` | 网页用的数据（含音频文件名） |
 | `data/live/data.js` | 网页实际加载的数据文件 |
 | `audio/` | 6098 条 mp3（去重后的全部词语和例句），文件名由文本哈希生成 |
+| `site/` | 构建产物（本分支上的发布版本） |
 
 场景覆盖：问候、道谢道歉、家庭、社交约会、健康、职场、吃饭点菜、买菜水果、购物、交通、租房、时间、数字量词、钱与银行、天气、情绪性格、想法判断、手机网络、节日寺庙、教育、运动、旅游、急救、证件法律、宠物育儿、家务、穿着、美妆美容、音乐游戏、恋爱、委婉拒绝、俗语、网络用语、和泰国人打交道、看病细节等 35 个场景。
 
 ## 自行重新构建
 
 ```bash
-pip install edge-tts mutagen
-python3 gen_audio.py      # 合成音频到 audio/lib（断点续传，已有文件会跳过）
-python3 build/make_site.py # 生成 site/（index.html + data.js + audio/）
-```
-
-部署到 Cloudflare Pages：
-
-```bash
-wrangler pages deploy site --project-name thai-cards
+pip install edge-tts mutagen pythainlp
+python3 gen_audio.py          # 合成音频到 audio/lib（断点续传，已有文件会跳过）
+python3 build/make_site.py    # 生成 site/（index.html + data.js + readtime.js + audio/）
 ```
 
 ## 发音说明
 
-- 使用微软 Edge TTS 的 **多语种女声 `en-US-EmmaMultilingualNeural`**（语速 -10%）。
-- 泰语专用音色（`th-TH-PremwadeeNeural`）在服务端被内容过滤，含部分中文/英文词的句子会返回空音频，因此改用多语种音色：长句完整，但带一点英语口音。
-- 个别外来词、数字或专有名词的读音可能不准，以真人发音为准。
+- 音频由微软 Edge TTS 合成：**多语种女声 `en-US-EmmaMultilingualNeural`**（语速 -10%）。
+- 泰语专用音色（`th-TH-PremwadeeNeural`）在服务端被内容过滤：短词可以出声，带空格的长句返回空音频；
+  男声 `th-TH-NiwatNeural` 在词层面一律返回约 1.87 秒的占位音。多语种音色长句完整，但带一点英语口音。
+- 跟读模式目前用整句音频做逐词定位（按词数均分时间段），尚未做精确的词级时间轴。
 
 ## 许可
 

@@ -30,6 +30,15 @@ CATS = {
 
 SKIP_MISSING = os.environ.get("SKIP_MISSING", "0") == "1"
 
+# 音频文件约 160MB，不进 GitHub Pages 构建；页面直接指向仓库里的原始文件。
+AUDIO_BASE = os.environ.get("AUDIO_BASE", "")
+
+
+def audio_url(name):
+    if not name:
+        return ""
+    return AUDIO_BASE + name if AUDIO_BASE else name
+
 
 def _strip_marks(t):
     return re.sub(r"[\u0300-\u036f]", "", t)
@@ -107,7 +116,7 @@ def build():
                 shutil.copyfile(a2, dst2)
         entries.append({
             "c": r["c"], "t": r["t"], "r": r["r"], "z": r["z"],
-            "e": r["e"], "ez": r["ez"], "a": name1, "b": name2,
+            "e": r["e"], "ez": r["ez"], "a": audio_url(name1), "b": audio_url(name2),
         })
     print("entries", len(entries), "missing audio", missing)
     present = sorted({e["c"] for e in entries})
@@ -124,7 +133,8 @@ def build():
     n_words = sum(1 for e in entries if " " not in e["t"] or len(e["t"]) <= 6)
     html = (tpl.replace("__N__", str(n_total))
                .replace("__NCAT__", str(len(cats)))
-               .replace("__VER__", data["v"]))
+               .replace("__VER__", data["v"])
+               .replace("__AUDIO_BASE__", json.dumps(AUDIO_BASE)))
     open(f"{SITE}/index.html", "w", encoding="utf-8").write(html)
     print("site files:", len(os.listdir(f"{SITE}/audio")), "audio")
 

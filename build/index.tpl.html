@@ -126,6 +126,7 @@ main{flex:1;min-width:0}
   <main id="rtList"></main>
 </div>
 <script src="readtime.js?v=__VER__"></script>
+<script>window.AUDIO_BASE=__AUDIO_BASE__;</script>
 <script src="data.js?v=__VER__"></script>
 <script>
 (function(){
@@ -231,7 +232,7 @@ main{flex:1;min-width:0}
     var card = list.querySelector('.card[data-i="'+it._i+'"]');
     if(card) card.classList.add('on');
   }
-  function src(name){ return 'audio/' + name; }
+  function src(name){ return window.AUDIO_BASE ? window.AUDIO_BASE + name : 'audio/' + name; }
   function playFile(name, title, kind){
     stopSeq();
     cur = { item: cur && cur.item, name: name };
@@ -350,14 +351,14 @@ main{flex:1;min-width:0}
       stop();
       if (!it.a) { document.getElementById('pill').textContent = '这一条没有词音频'; document.getElementById('pill').classList.add('show'); setTimeout(function(){document.getElementById('pill').classList.remove('show');},1500); return; }
       ws.forEach(function(w, j){ w.classList.toggle('on', j === i); });
-      var a = new Audio('audio/' + it.a);
+      var a = new Audio(src(it.a));
       a.play().catch(function(){});
     }
     function playWhole(it, frac){
       stop();
       if (!it.b) return;
       var c = cards.filter(function(x){ return x.it === it; })[0];
-      var a = new Audio('audio/' + it.b); window.__rtAudio = a;
+      var a = new Audio(src(it.b)); window.__rtAudio = a;
       a.play().catch(function(){});
       if (c) follow(c, a);
     }

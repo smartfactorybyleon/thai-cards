@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """把 library.json + audio/lib/*.mp3 打包成可直接部署的静态站点。"""
-import json, os, shutil, sys
+import json, os, re, shutil, sys
 from mutagen.mp3 import MP3
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,13 +31,60 @@ CATS = {
 SKIP_MISSING = os.environ.get("SKIP_MISSING", "0") == "1"
 
 
+def _strip_marks(t):
+    return re.sub(r"[\u0300-\u036f]", "", t)
+
+def build_readtime(rows):
+    """把每例句拆成词块，供网页做逐词/连读跟读。
+       泰文一律原样取自库内文本；块上的罗马音只取「整词查得到」的转写，查不到就留空，
+       不用整句转写硬切，避免出现对不上的读音。"""
+    try:
+        from pythainlp.tokenize import word_tokenize
+    except Exception:
+        word_tokenize = None
+    words = {}
+    for r in rows:
+        words.setdefault(r["t"], r)
+    # 全库词条 + 例句中出现过的词，都参与块级查找
+    for r in rows:
+        if word_tokenize:
+            for t in word_tokenize(r.get("e") or "", engine="newmm"):
+                if t.strip() and t not in words:
+                    words[t] = None
+    out = []
+    for r in rows:
+        sent = r.get("e") or r["t"]
+        toks = word_tokenize(sent, engine="newmm") if word_tokenize else sent.split()
+        toks = [t for t in toks if t.strip()]
+        syls = [x for x in re.split(r"[\-\s]+", r.get("r", "")) if x]
+        n = max(1, len(toks))
+        blk, py = [], []
+        for i, t in enumerate(toks):
+            hit = words.get(t)
+            ro = hit["r"].strip() if hit else ""
+            zh = re.sub(r"（.*?）", "", hit["z"]).strip() if hit else ""
+            blk.append({"t": t, "r": ro, "z": zh})
+            py.append(ro or _strip_marks(t))
+        out.append({"t": r["t"], "e": sent, "ez": r.get("ez", ""), "z": r.get("z", ""),
+                    "blk": blk, "py": r.get("r", ""), "a": r.get("a", ""), "b": r.get("b", ""),
+                    "c": r.get("c", "")})
+    return out
+
+def resolve(name):
+    """音频可能在 audio/lib（gen_audio 的输出）或仓库里的 audio/ 根目录。"""
+    for d in (OUT, os.path.join(ROOT, "audio")):
+        p = os.path.join(d, name)
+        if os.path.exists(p) and os.path.getsize(p) > 500:
+            return p
+    return os.path.join(OUT, name)
+
 def build():
     rows = json.load(open(LIB, encoding="utf-8"))
     os.makedirs(f"{SITE}/audio", exist_ok=True)
     entries, missing = [], 0
     for r in rows:
-        a1 = f"{OUT}/{key(r['t'])}.mp3"
-        a2 = f"{OUT}/{key(r['e'])}.mp3"
+        a1 = resolve(key(r["t"]) + ".mp3")
+        a2 = resolve(key(r["e"]) + ".mp3")
         ok1 = os.path.exists(a1)
         ok2 = os.path.exists(a2)
         if not ok1:
@@ -68,6 +115,10 @@ def build():
     data = {"v": "2026-12-04", "cats": cats, "items": entries}
     js = "window.THAI_DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";"
     open(f"{SITE}/data.js", "w", encoding="utf-8").write(js)
+    rt = build_readtime(entries)
+    with open(f"{SITE}/readtime.js", "w", encoding="utf-8") as f:
+        f.write("window.READTIME=" + json.dumps(rt, ensure_ascii=False, separators=(",", ":")) + ";")
+    print("readtime sentences", len(rt))
     tpl = open(os.path.join(ROOT, "build", "index.tpl.html"), encoding="utf-8").read()
     n_total = len(entries)
     n_words = sum(1 for e in entries if " " not in e["t"] or len(e["t"]) <= 6)

@@ -5,5 +5,4 @@ node_modules/
 __pycache__/
 build/fail.json
 build/slow.log
-site/
 docs/

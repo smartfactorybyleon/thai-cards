@@ -30,7 +30,7 @@ CATS = {
 
 SKIP_MISSING = os.environ.get("SKIP_MISSING", "0") == "1"
 
-# 音频文件约 160MB，不进 GitHub Pages 构建；页面直接指向仓库里的原始文件。
+# 音频文件约 160MB，不进 GitHub Pages 构建；页面直接指向仓库里的原始文件（CI 发布时设置）。
 AUDIO_BASE = os.environ.get("AUDIO_BASE", "")
 
 

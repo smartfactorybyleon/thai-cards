@@ -8,7 +8,7 @@ sys.path.insert(0, ROOT)
 from gen_audio import key, OUT
 
 LIB = os.path.join(ROOT, "build", "library.json")
-SITE = os.path.join(ROOT, "site")
+SITE = os.environ.get("SITE_DIR") or os.path.join(ROOT, "site")
 TH = "\U0001F1F9\U0001F1ED"
 
 CATS = {
@@ -89,7 +89,18 @@ def resolve(name):
 
 def build():
     rows = json.load(open(LIB, encoding="utf-8"))
-    os.makedirs(f"{SITE}/audio", exist_ok=True)
+    # SITE_AUDIO_LINK=1：音频不复制，site/audio 直接软链到仓库 audio/（GitHub Pages 发布用，仓库只存一份音频）
+    link_audio = os.environ.get("SITE_AUDIO_LINK") == "1"
+    if link_audio:
+        os.makedirs(SITE, exist_ok=True)
+        if os.path.islink(f"{SITE}/audio"):
+            os.unlink(f"{SITE}/audio")
+        elif os.path.isdir(f"{SITE}/audio"):
+            shutil.rmtree(f"{SITE}/audio")
+        os.symlink("../audio", f"{SITE}/audio")
+        open(f"{SITE}/.nojekyll", "w").close()
+    else:
+        os.makedirs(f"{SITE}/audio", exist_ok=True)
     entries, missing = [], 0
     for r in rows:
         a1 = resolve(key(r["t"]) + ".mp3")
@@ -106,13 +117,13 @@ def build():
         # 跨域很常见，直接复制，站点独立
         name1 = key(r["t"]) + ".mp3"
         dst1 = f"{SITE}/audio/{name1}"
-        if not os.path.exists(dst1):
+        if not link_audio and not os.path.exists(dst1):
             shutil.copyfile(a1, dst1)
         name2 = ""
         if ok2:
             name2 = key(r["e"]) + ".mp3"
             dst2 = f"{SITE}/audio/{name2}"
-            if not os.path.exists(dst2):
+            if not link_audio and not os.path.exists(dst2):
                 shutil.copyfile(a2, dst2)
         entries.append({
             "c": r["c"], "t": r["t"], "r": r["r"], "z": r["z"],
@@ -136,7 +147,7 @@ def build():
                .replace("__VER__", data["v"])
                .replace("__AUDIO_BASE__", json.dumps(AUDIO_BASE)))
     open(f"{SITE}/index.html", "w", encoding="utf-8").write(html)
-    print("site files:", len(os.listdir(f"{SITE}/audio")), "audio")
+    print("site files:", "linked" if link_audio else len(os.listdir(f"{SITE}/audio")), "audio")
 
 
 if __name__ == "__main__":

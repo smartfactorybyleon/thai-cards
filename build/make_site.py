@@ -147,6 +147,10 @@ def build():
                .replace("__VER__", data["v"])
                .replace("__AUDIO_BASE__", json.dumps(AUDIO_BASE)))
     open(f"{SITE}/index.html", "w", encoding="utf-8").write(html)
+    # 卡片学习页：竖向滑动卡片，一条一屏
+    ctpl = open(os.path.join(ROOT, "build", "cards.tpl.html"), encoding="utf-8").read()
+    chtml = ctpl.replace("__N__", str(len(entries))).replace("__NCAT__", str(len(cats))).replace("__VER__", data["v"])
+    open(f"{SITE}/cards.html", "w", encoding="utf-8").write(chtml)
     print("site files:", "linked" if link_audio else len(os.listdir(f"{SITE}/audio")), "audio")
 
 

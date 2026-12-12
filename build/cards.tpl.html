@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#f4f1ea">
+<title>泰语卡片 · __N__ 条</title>
+<style>
+:root{--bg:#f4f1ea;--ink:#1b1a17;--sub:#7c766a;--line:#e5dfd2;--acc:#b3541e;--soft:#f6e9dd;--good:#3f8f5a;--bad:#c0392b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+/* 顶部：标题 + 筛选 */
+.top{position:fixed;left:0;right:0;top:0;z-index:5;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
+ background:linear-gradient(180deg,rgba(244,241,234,.98),rgba(244,241,234,.86) 70%,rgba(244,241,234,0));pointer-events:none}
+.top>*{pointer-events:auto}
+.hd{display:flex;align-items:center;gap:8px}
+.hd b{font-size:16px}
+.hd small{color:var(--sub);font-size:11.5px}
+.hd a{margin-left:auto;font-size:12px;color:var(--acc);text-decoration:none;border:1px solid #e7cdb8;border-radius:9px;padding:5px 9px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:4px 10px;font-size:12px;font-family:inherit}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* 竖向滑动卡片 */
+.deck{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;
+ padding:76px 18px calc(58px + env(safe-area-inset-bottom));position:relative}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 16px;max-height:calc(100vh - 150px);overflow-y:auto;
+ box-shadow:0 10px 30px rgba(60,50,30,.07)}
+.th{font-family:"Noto Sans Thai",sans-serif;font-size:34px;line-height:1.35;font-weight:600;word-break:break-word}
+.ro{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:14px;color:var(--acc);margin-top:4px;word-break:break-all}
+.z{font-size:16px;margin-top:6px}
+.sec{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.lab{font-size:11px;color:var(--sub);letter-spacing:.08em;margin-bottom:4px}
+.ex{font-family:"Noto Sans Thai",sans-serif;font-size:18px;line-height:1.5;color:#4b463c}
+.ez{font-size:13px;color:var(--sub);margin-top:2px}
+.listen{display:flex;gap:8px;margin-top:14px}
+.listen button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font:inherit;font-size:14px;color:var(--ink)}
+.listen .main{background:var(--ink);color:#fff;border-color:var(--ink)}
+.note{font-size:11.5px;color:var(--sub);margin-top:12px;display:none}
+.note.show{display:block}
+/* 底部：认 / 不认识 */
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:10px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));
+ background:linear-gradient(0deg,rgba(244,241,234,.98) 60%,rgba(244,241,234,0));backdrop-filter:blur(6px)}
+.actions button{flex:1;border-radius:14px;border:1px solid var(--line);background:#fff;padding:13px;font:inherit;font-size:15px;font-weight:650}
+.actions .no{color:var(--bad);border-color:#f0c9c3}
+.actions .yes{color:var(--good);border-color:#bfe0c8}
+.cnt{position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom));font-size:11px;color:var(--sub);z-index:6}
+.empty{display:flex;height:100%;align-items:center;justify-content:center;color:var(--sub);flex-direction:column;gap:10px;font-size:14px}
+.empty button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 18px;font:inherit}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="hd"><b>泰语卡片</b><small>__N__ 条 · 上滑看下一张</small><a href="index.html">列表</a></div>
+  <div class="chips" id="chips"></div>
+</div>
+<div class="deck" id="deck"></div>
+<div class="actions">
+  <button class="no" id="btnNo">不认识 · 再看</button>
+  <button class="yes" id="btnYes">认识</button>
+</div>
+<div class="cnt" id="cnt"></div>
+<script src="data.js?v=__VER__"></script>
+<script>
+(function(){
+  var D = window.THAI_DATA, ITEMS = D.items, CATS = D.cats;
+  var EMB = '\u0300\u0301\u0302\u030C';
+  var BASE = window.AUDIO_BASE ? window.AUDIO_BASE : 'audio/';
+  var deck = document.getElementById('deck'), chips = document.getElementById('chips');
+  var cnt = document.getElementById('cnt');
+  var KNOW = {}, activeCat = '';
+  try { KNOW = JSON.parse(localStorage.getItem('thai_know') || '{}'); } catch(e){ KNOW = {}; }
+  function saveKnow(){ try { localStorage.setItem('thai_know', JSON.stringify(KNOW)); } catch(e){} }
+
+  var all = document.createElement('button'); all.className='chip all on'; all.textContent='全部';
+  all.onclick=function(){ activeCat=''; render(); };
+  chips.appendChild(all);
+  CATS.forEach(function(c){
+    var b=document.createElement('button'); b.className='chip'; b.dataset.k=c.k; b.textContent=c.n+(c['c']?' '+c['c']:'');
+    b.onclick=function(){ activeCat = activeCat===c.k?'':c.k; render(); };
+    chips.appendChild(b);
+  });
+  var unk = document.createElement('button'); unk.className='chip'; unk.dataset.k='__unk'; unk.textContent='不认识的';
+  unk.onclick=function(){ activeCat = activeCat==='__unk'?'':'_unk'; render(); };
+  chips.appendChild(unk);
+
+  var au = new Audio(); var list = [], idx = 0;
+  function play(url){ au.pause(); au.src = url; au.play().catch(function(){}); }
+
+  function card(it, i){
+    var d = document.createElement('div'); d.className='card'; d.dataset.i=i;
+    var s = document.createElement('div'); s.className='sheet';
+    var th = document.createElement('div'); th.className='th'; th.textContent = it.t;
+    s.appendChild(th);
+    if (it.r) { var ro=document.createElement('div'); ro.className='ro'; ro.textContent=it.r; s.appendChild(ro); }
+    if (it.z) { var z=document.createElement('div'); z.className='z'; z.textContent=it.z; s.appendChild(z); }
+    var l = document.createElement('div'); l.className='listen';
+    var b1=document.createElement('button'); b1.className='main'; b1.textContent='🔊 听单词';
+    b1.onclick=function(e){ e.stopPropagation(); if(it.a) play(BASE+it.a); };
+    l.appendChild(b1);
+    if (it.b) { var b2=document.createElement('button'); b2.textContent='🔊 听例句'; b2.onclick=function(e){ e.stopPropagation(); play(BASE+it.b); }; l.appendChild(b2); }
+    s.appendChild(l);
+    if (it.e) {
+      var sec = document.createElement('div'); sec.className='sec';
+      var lab=document.createElement('div'); lab.className='lab'; lab.textContent='例句';
+      var ex=document.createElement('div'); ex.className='ex'; ex.textContent=it.e;
+      sec.appendChild(lab); sec.appendChild(ex);
+      if (it.ez) { var ez=document.createElement('div'); ez.className='ez'; ez.textContent=it.ez; sec.appendChild(ez); }
+      s.appendChild(sec);
+    }
+    var note=document.createElement('div'); note.className='note'; note.textContent='已标记为不认识，滑动时会再出现';
+    s.appendChild(note);
+    if (KNOW[it.t]===0) { note.classList.add('show'); d.style.opacity='.92'; }
+    d.appendChild(s);
+    return d;
+  }
+
+  function render(){
+    var items = ITEMS.filter(function(it){ return !activeCat || (activeCat==='_unk' ? KNOW[it.t]===0 : it.c===activeCat); });
+    // 「不认识的」排到前面，其余保持原顺序
+    var rank = function(x){ return KNOW[x.t]===0 ? 0 : 1; };
+    list = items.slice().sort(function(a,b){ return rank(a)-rank(b); });
+    deck.innerHTML=''; idx=0;
+    if (!list.length) { var e=document.createElement('div'); e.className='empty'; e.innerHTML='这个分类里没有卡片'; deck.appendChild(e); updateCnt(); return; }
+    list.forEach(function(it,i){ deck.appendChild(card(it,i)); });
+    Array.prototype.forEach.call(chips.children, function(c){
+      c.classList.toggle('on', c===all ? activeCat==='' : (c.dataset.k==='__unk' ? activeCat==='_unk' : c.dataset.k===activeCat));
+    });
+    deck.scrollTop = 0; updateCnt();
+  }
+  function updateCnt(){ cnt.textContent = (idx+1) + ' / ' + list.length; }
+  deck.addEventListener('scroll', function(){
+    var h = deck.clientHeight, i = Math.round(deck.scrollTop / h);
+    if (i !== idx) { idx = i; updateCnt(); }
+  }, {passive:true});
+
+  function mark(v){
+    var it = list[idx]; if (!it) return;
+    if (v === 1) { KNOW[it.t]=1; } else { KNOW[it.t]=0; }
+    saveKnow();
+    var cur = deck.querySelector('.card[data-i="'+idx+'"] .note');
+    if (cur) cur.classList.toggle('show', v===0);
+    // 滑到下一张
+    deck.scrollTo({ top: (idx+1) * deck.clientHeight, behavior: 'smooth' });
+  }
+  document.getElementById('btnYes').onclick = function(){ mark(1); };
+  document.getElementById('btnNo').onclick = function(){ mark(0); };
+
+  render();
+})();
+</script>
+</body>
+</html>

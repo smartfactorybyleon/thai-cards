@@ -233,13 +233,19 @@ def build(mode="check"):
     import json, re
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     SITE = os.environ.get("SITE_DIR") or os.path.join(ROOT, "site")
+    sys.path.insert(0, ROOT)
+    from gen_audio import key
+    audio_dir = os.path.join(ROOT, "audio")
     lib = {r["t"]: r for r in json.load(open(os.path.join(ROOT, "build", "library.json"), encoding="utf-8"))}
     data = rows()
     for d in data:
         m = d["m"]
         hits = [(w, r) for w, r in lib.items() if m in w]
         d["n"] = len(hits)
-        d["words"] = [{"t": w, "r": r["r"], "z": r["z"], "a": r.get("a", "")} for w, r in hits[:12]]
+        d["words"] = [{"t": w, "r": r["r"], "z": r["z"], "a": r.get("a", ""), "f": key(w) + ".mp3"} for w, r in hits[:12]]
+        for x in d["words"]:
+            fp = os.path.join(audio_dir, x["f"])
+            x["ok"] = os.path.exists(fp) and os.path.getsize(fp) > 3000
         if not d["r"] and hits:
             d["r"] = hits[0][1]["r"].split(" ")[0]
     payload = {"v": "1", "groups": GROUPS, "morphemes": data}

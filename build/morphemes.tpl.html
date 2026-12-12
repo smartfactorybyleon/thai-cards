@@ -63,7 +63,27 @@ h1 small{font-weight:500;color:var(--sub);font-size:11.5px;margin-left:6px}
   var list = M.morphemes, groups = M.groups;
   var grid = document.getElementById('grid'), chips=document.getElementById('chips'), detail=document.getElementById('detail');
   var curGroup='', cur=null, au = new Audio();
-  function play(p){ if(!p) return; au.pause(); au.src = 'audio/'+p; au.play().catch(function(){}); }
+  function tryPlay(p){ return new Promise(function(res, rej){ au.pause(); au.src = p; var pr = au.play(); if (pr && pr.then) pr.then(res, rej); else res(); }); }
+  // 先用库里现成的音频；没有或解不出来时，用浏览器自带的泰语语音兜底
+  function playWord(w){
+    var base = window.AUDIO_BASE ? window.AUDIO_BASE : '';
+    if (w.a) {
+      tryPlay(base + w.a).catch(function(){ speak(w.t); });
+      return;
+    }
+    tryPlay(base + 'audio/' + (w.f || '')).catch(function(){ speak(w.t); });
+  }
+  function speak(text){
+    try {
+      if (!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      var v = (speechSynthesis.getVoices() || []).filter(function(x){ return /^th/i.test(x.lang); })[0];
+      if (v) u.voice = v;
+      u.lang = 'th-TH'; u.rate = 0.85;
+      speechSynthesis.speak(u);
+    } catch(e){}
+  }
 
   function chip(label, key){
     var b=document.createElement('button'); b.className='chip'; b.dataset.k=key; b.textContent=label;
@@ -102,7 +122,13 @@ h1 small{font-weight:500;color:var(--sub);font-size:11.5px;margin-left:6px}
       meta.innerHTML='<div class="ro">'+(w.r||'')+'</div><div class="zz">'+(w.z||'')+'</div>';
       var info=document.createElement('div'); info.style.flex='1'; info.style.minWidth='0';
       info.appendChild(tw); info.appendChild(meta);
-      var b=document.createElement('button'); b.textContent='▶'; b.onclick=function(e){ e.stopPropagation(); play(w.a); };
+      var b=document.createElement('button');
+      if (w.ok) {
+        b.textContent='▶';
+        b.onclick=function(e){ e.stopPropagation(); playWord(w); };
+      } else {
+        b.textContent='…'; b.disabled=true; b.style.opacity='.35';
+      }
       row.appendChild(info); row.appendChild(b);
       d.appendChild(row);
     });

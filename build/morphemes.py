@@ -242,10 +242,19 @@ def build(mode="check"):
         m = d["m"]
         hits = [(w, r) for w, r in lib.items() if m in w]
         d["n"] = len(hits)
-        d["words"] = [{"t": w, "r": r["r"], "z": r["z"], "a": r.get("a", ""), "f": key(w) + ".mp3"} for w, r in hits[:12]]
-        for x in d["words"]:
-            fp = os.path.join(audio_dir, x["f"])
-            x["ok"] = os.path.exists(fp) and os.path.getsize(fp) > 3000
+        # 派生词大多不是独立词条：音频按「词条本身 + 它的例句」找，页面用文件名直接播放
+        d["words"] = []
+        for w, r in hits[:12]:
+            f = ""
+            for cand in (w, r.get("e") or ""):
+                if not cand:
+                    continue
+                name = key(cand) + ".mp3"
+                fp = os.path.join(audio_dir, name)
+                if os.path.exists(fp) and os.path.getsize(fp) > 3000:
+                    f = name
+                    break
+            d["words"].append({"t": w, "r": r["r"], "z": r["z"], "f": f, "ok": bool(f)})
         if not d["r"] and hits:
             d["r"] = hits[0][1]["r"].split(" ")[0]
     payload = {"v": "1", "groups": GROUPS, "morphemes": data}

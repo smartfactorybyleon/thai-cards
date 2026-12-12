@@ -32,7 +32,7 @@ jobs:
           SITE_AUDIO_LINK: "1"
         run: python build/make_site.py
       - name: Unpack audio for Pages
-        run: python build/pack_audio.py
+        run: python build/pack_morpheme_audio.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

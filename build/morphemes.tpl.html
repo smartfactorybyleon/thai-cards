@@ -67,11 +67,8 @@ h1 small{font-weight:500;color:var(--sub);font-size:11.5px;margin-left:6px}
   // 先用库里现成的音频；没有或解不出来时，用浏览器自带的泰语语音兜底
   function playWord(w){
     var base = window.AUDIO_BASE ? window.AUDIO_BASE : '';
-    if (w.a) {
-      tryPlay(base + w.a).catch(function(){ speak(w.t); });
-      return;
-    }
-    tryPlay(base + 'audio/' + (w.f || '')).catch(function(){ speak(w.t); });
+    if (w.f) { tryPlay(base + 'audio/' + w.f).catch(function(){ speak(w.t); }); return; }
+    speak(w.t);
   }
   function speak(text){
     try {

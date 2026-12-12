@@ -151,6 +151,11 @@ def build():
     ctpl = open(os.path.join(ROOT, "build", "cards.tpl.html"), encoding="utf-8").read()
     chtml = ctpl.replace("__N__", str(len(entries))).replace("__NCAT__", str(len(cats))).replace("__VER__", data["v"])
     open(f"{SITE}/cards.html", "w", encoding="utf-8").write(chtml)
+    # 词素页：高频构词成分 + 它们在词库里的词
+    import morphemes as _mp
+    _mp.build("write")
+    mtpl = open(os.path.join(ROOT, "build", "morphemes.tpl.html"), encoding="utf-8").read()
+    open(f"{SITE}/morphemes.html", "w", encoding="utf-8").write(mtpl.replace("__VER__", data["v"]).replace("__N__", str(len(_mp.rows()))))
     print("site files:", "linked" if link_audio else len(os.listdir(f"{SITE}/audio")), "audio")
 
 

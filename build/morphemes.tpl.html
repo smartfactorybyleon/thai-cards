@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ea">
+<title>泰语词素 · 高频构词成分</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1b1a17;--sub:#7c766a;--line:#e5dfd2;--acc:#b3541e;--soft:#f6e9dd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);max-width:760px;margin:0 auto;padding:0 12px 40px;
+ font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+header{position:sticky;top:0;z-index:9;background:rgba(244,241,234,.97);backdrop-filter:blur(8px);
+ margin:0 -12px;padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0}
+h1 small{font-weight:500;color:var(--sub);font-size:11.5px;margin-left:6px}
+.hd{display:flex;align-items:center;gap:10px}
+.hd a{margin-left:auto;font-size:12px;color:var(--acc);text-decoration:none;border:1px solid #e7cdb8;border-radius:9px;padding:5px 9px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:4px 11px;font-size:12px;font-family:inherit}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.intro{font-size:12.5px;color:#4b463c;background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin:10px 0 2px;line-height:1.6}
+.intro b{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;cursor:pointer;transition:border-color .15s}
+.m.on{border-color:var(--acc);box-shadow:0 6px 18px rgba(179,84,30,.10)}
+.m .top{display:flex;align-items:baseline;gap:6px}
+.m .th{font-family:"Noto Sans Thai",sans-serif;font-size:26px;font-weight:600;line-height:1.2}
+.m .r{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--acc)}
+.m .z{font-size:12.5px;color:#3d3931;margin-top:2px}
+.m .n{font-size:10.5px;color:var(--sub);margin-top:4px}
+.detail{background:#fff;border:1px solid var(--acc);border-radius:14px;padding:12px;margin-top:10px}
+.detail .dh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.detail .dh .big{font-family:"Noto Sans Thai",sans-serif;font-size:30px;font-weight:700}
+.detail .dh .z{font-size:14px}
+.detail .x{font-size:12px;color:var(--sub);margin:6px 0 8px;line-height:1.6}
+.w{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.w:last-child{border-bottom:0}
+.w .tw{font-family:"Noto Sans Thai",sans-serif;font-size:19px;min-width:0;flex:1}
+.w .tw mark{background:#ffe7a8;border-radius:4px;padding:0 2px;color:inherit}
+.w .ro{font-size:10.5px;color:var(--acc);font-family:ui-monospace,Menlo,monospace}
+.w .zz{font-size:11px;color:var(--sub)}
+.w button{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--acc);font-size:13px}
+.empty{color:var(--sub);font-size:13px;text-align:center;padding:30px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd"><h1>泰语词素<small>__N__ 个高频构词成分</small></h1><a href="index.html">列表</a><a href="cards.html">卡片</a></div>
+  <div class="chips" id="chips"></div>
+</header>
+<div class="intro">泰文的词大多由<b>一个音节的词素</b>拼出来，和中文的「字」很像：
+ <b>ใจ</b> 心 + <b>ดี</b> 好 = <b>ดีใจ</b> 高兴。点任意一个词素，看它在词库里出现在哪些词中（黄色标出）。</div>
+<div id="detail"></div>
+<div class="grid" id="grid"></div>
+<script src="data.js?v=__VER__"></script>
+<script>var AUDIO_BASE=window.AUDIO_BASE||'';</script>
+<script src="morphemes.js?v=__VER__"></script>
+<script>
+(function(){
+  var M = window.MORPHEMES || {morphemes:[], groups:{}};
+  var list = M.morphemes, groups = M.groups;
+  var grid = document.getElementById('grid'), chips=document.getElementById('chips'), detail=document.getElementById('detail');
+  var curGroup='', cur=null, au = new Audio();
+  function play(p){ if(!p) return; au.pause(); au.src = 'audio/'+p; au.play().catch(function(){}); }
+
+  function chip(label, key){
+    var b=document.createElement('button'); b.className='chip'; b.dataset.k=key; b.textContent=label;
+    b.onclick=function(){ curGroup = curGroup===key ? '' : key; render(); };
+    chips.appendChild(b);
+  }
+  var all=document.createElement('button'); all.className='chip on'; all.textContent='全部 '+list.length;
+  all.onclick=function(){ curGroup=''; render(); }; chips.appendChild(all);
+  Object.keys(groups).forEach(function(k){
+    var n = list.filter(function(x){ return x.g===k; }).length;
+    if (n) chip(groups[k]+' '+n, k);
+  });
+
+  function card(it){
+    var d=document.createElement('div'); d.className='m'+(cur===it?' on':'');
+    d.innerHTML = '<div class="top"><span class="th">'+it.m+'</span><span class="r">'+(it.r||'')+'</span></div>'+
+                  '<div class="z">'+it.z+'</div><div class="n">出现在 '+it.n+' 个词里</div>';
+    d.onclick=function(){ cur = (cur===it ? null : it); showDetail(); render(); };
+    return d;
+  }
+  function showDetail(){
+    if (!cur) { detail.innerHTML=''; return; }
+    var d=document.createElement('div'); d.className='detail';
+    var h=document.createElement('div'); h.className='dh';
+    h.innerHTML='<span class="big">'+cur.m+'</span><span class="r">'+(cur.r||'')+'</span><span class="z">'+cur.z+'</span>';
+    d.appendChild(h);
+    if (cur.ex && cur.ex.length) { var x=document.createElement('div'); x.className='x'; x.textContent='例：'+cur.ex.join(' · '); d.appendChild(x); }
+    (cur.words||[]).forEach(function(w){
+      var row=document.createElement('div'); row.className='w';
+      var tw=document.createElement('div'); tw.className='tw';
+      var parts = w.t.split(cur.m);
+      tw.appendChild(document.createTextNode(parts[0]));
+      var mk=document.createElement('mark'); mk.textContent=cur.m; tw.appendChild(mk);
+      tw.appendChild(document.createTextNode(parts.slice(1).join(cur.m)));
+      var meta=document.createElement('div');
+      meta.innerHTML='<div class="ro">'+(w.r||'')+'</div><div class="zz">'+(w.z||'')+'</div>';
+      var info=document.createElement('div'); info.style.flex='1'; info.style.minWidth='0';
+      info.appendChild(tw); info.appendChild(meta);
+      var b=document.createElement('button'); b.textContent='▶'; b.onclick=function(e){ e.stopPropagation(); play(w.a); };
+      row.appendChild(info); row.appendChild(b);
+      d.appendChild(row);
+    });
+    if (!cur.words || !cur.words.length) { var e=document.createElement('div'); e.className='x'; e.textContent='词库里暂时没有这个词素的词条'; d.appendChild(e); }
+    detail.innerHTML=''; detail.appendChild(d);
+    detail.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function render(){
+    Array.prototype.forEach.call(chips.children, function(c){
+      c.classList.toggle('on', c===all ? curGroup==='' : c.dataset.k===curGroup);
+    });
+    grid.innerHTML='';
+    list.filter(function(it){ return !curGroup || it.g===curGroup; }).forEach(function(it){ grid.appendChild(card(it)); });
+    if (!grid.children.length) { var e=document.createElement('div'); e.className='empty'; e.textContent='这个分组暂时没有词素'; grid.appendChild(e); }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

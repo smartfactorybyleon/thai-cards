@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#f4f1ea;--ink:#1b1a17;--sub:#7c766a;--line:#e5dfd2;--acc:#b3541e;--soft:#f6e9dd;--good:#3f8f5a;--bad:#c0392b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden}
+html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
 /* 顶部：标题 + 筛选 */
 .top{position:fixed;left:0;right:0;top:0;z-index:5;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
@@ -18,56 +18,55 @@ body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang S
 .hd b{font-size:16px}
 .hd small{color:var(--sub);font-size:11.5px}
 .hd a{margin-left:auto;font-size:12px;color:var(--acc);text-decoration:none;border:1px solid #e7cdb8;border-radius:9px;padding:5px 9px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.top{background:rgba(244,241,234,.97)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:999px;padding:4px 10px;font-size:12px;font-family:inherit}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 /* 竖向滑动卡片 */
-.deck{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.deck::-webkit-scrollbar{display:none}
-.card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;
- padding:76px 18px calc(58px + env(safe-area-inset-bottom));position:relative}
-.sheet{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 16px;max-height:calc(100vh - 150px);overflow-y:auto;
- box-shadow:0 10px 30px rgba(60,50,30,.07)}
-.th{font-family:"Noto Sans Thai",sans-serif;font-size:34px;line-height:1.35;font-weight:600;word-break:break-word}
-.ro{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:14px;color:var(--acc);margin-top:4px;word-break:break-all}
-.z{font-size:16px;margin-top:6px}
-.sec{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+/* 瀑布流：两列，按卡片高度错位排列 */
+.deck{columns:2;column-gap:8px;padding:96px 8px 120px}
+.deck .card{break-inside:avoid;margin:0 0 8px;display:block}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 11px;
+ box-shadow:0 4px 14px rgba(60,50,30,.06);transition:background .2s}
+.th{font-family:"Noto Sans Thai",sans-serif;font-size:23px;line-height:1.4;font-weight:600;word-break:break-word}
+.th small{font-size:15px;color:var(--sub);font-weight:400;margin-left:4px}
+.ro{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11.5px;color:var(--acc);margin-top:3px;word-break:break-all}
+.z{font-size:13px;margin-top:4px;color:#3d3931}
+.sec{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
 .lab{font-size:11px;color:var(--sub);letter-spacing:.08em;margin-bottom:4px}
-.ex{font-family:"Noto Sans Thai",sans-serif;font-size:18px;line-height:1.5;color:#4b463c}
-.ez{font-size:13px;color:var(--sub);margin-top:2px}
-.listen{display:flex;gap:8px;margin-top:14px}
-.listen button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font:inherit;font-size:14px;color:var(--ink)}
+.ex{font-family:"Noto Sans Thai",sans-serif;font-size:14px;line-height:1.5;color:#4b463c}
+.ez{font-size:11px;color:var(--sub);margin-top:2px}
+.listen{display:flex;gap:6px;margin-top:10px}
+.listen button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;font:inherit;font-size:12px;color:var(--ink)}
 .listen .main{background:var(--ink);color:#fff;border-color:var(--ink)}
-.note{font-size:11.5px;color:var(--sub);margin-top:12px;display:none}
-.note.show{display:block}
+.note{display:none}
 /* 底部：认 / 不认识 */
-.actions{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:10px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));
- background:linear-gradient(0deg,rgba(244,241,234,.98) 60%,rgba(244,241,234,0));backdrop-filter:blur(6px)}
-.actions button{flex:1;border-radius:14px;border:1px solid var(--line);background:#fff;padding:13px;font:inherit;font-size:15px;font-weight:650}
-.actions .no{color:var(--bad);border-color:#f0c9c3}
-.actions .yes{color:var(--good);border-color:#bfe0c8}
-.cnt{position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom));font-size:11px;color:var(--sub);z-index:6}
-.empty{display:flex;height:100%;align-items:center;justify-content:center;color:var(--sub);flex-direction:column;gap:10px;font-size:14px}
+/* 卡片上的小按钮：认识 / 不认识 */
+.mini{display:flex;gap:6px;margin-top:8px}
+.mini button{flex:1;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px;font:inherit;font-size:11.5px;color:var(--sub)}
+.mini .know.on{background:#e8f5ec;border-color:#bfe0c8;color:var(--good);font-weight:600}
+.mini .unk.on{background:#fdecea;border-color:#f0c9c3;color:var(--bad);font-weight:600}
+.card.know .sheet{background:#f3faf5}
+.card.unk .sheet{background:#fdf4f2}
+.actions{display:none}
+.cnt{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));font-size:11px;color:var(--sub);z-index:6;
+ background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:999px;padding:4px 9px}
+.empty{column-span:all;text-align:center;color:var(--sub);font-size:14px;padding:50px 0}
 .empty button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 18px;font:inherit}
 </style>
 </head>
 <body>
 <div class="top">
-  <div class="hd"><b>泰语卡片</b><small>__N__ 条 · 上滑看下一张</small><a href="index.html">列表</a></div>
+  <div class="hd"><b>泰语卡片</b><small>__N__ 条 · 瀑布流</small><a href="index.html">列表</a></div>
   <div class="chips" id="chips"></div>
 </div>
 <div class="deck" id="deck"></div>
-<div class="actions">
-  <button class="no" id="btnNo">不认识 · 再看</button>
-  <button class="yes" id="btnYes">认识</button>
-</div>
 <div class="cnt" id="cnt"></div>
 <script src="data.js?v=__VER__"></script>
 <script>
 (function(){
   var D = window.THAI_DATA, ITEMS = D.items, CATS = D.cats;
-  var EMB = '\u0300\u0301\u0302\u030C';
   var BASE = window.AUDIO_BASE ? window.AUDIO_BASE : 'audio/';
   var deck = document.getElementById('deck'), chips = document.getElementById('chips');
   var cnt = document.getElementById('cnt');
@@ -75,80 +74,78 @@ body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang S
   try { KNOW = JSON.parse(localStorage.getItem('thai_know') || '{}'); } catch(e){ KNOW = {}; }
   function saveKnow(){ try { localStorage.setItem('thai_know', JSON.stringify(KNOW)); } catch(e){} }
 
-  var all = document.createElement('button'); all.className='chip all on'; all.textContent='全部';
-  all.onclick=function(){ activeCat=''; render(); };
-  chips.appendChild(all);
+  var all = document.createElement('button'); all.className='chip on'; all.textContent='全部';
+  all.onclick=function(){ activeCat=''; render(); }; chips.appendChild(all);
+  var unk = document.createElement('button'); unk.className='chip'; unk.dataset.k='_unk'; unk.textContent='不认识的';
+  unk.onclick=function(){ activeCat = activeCat==='_unk'?'':'_unk'; render(); }; chips.appendChild(unk);
   CATS.forEach(function(c){
-    var b=document.createElement('button'); b.className='chip'; b.dataset.k=c.k; b.textContent=c.n+(c['c']?' '+c['c']:'');
-    b.onclick=function(){ activeCat = activeCat===c.k?'':c.k; render(); };
-    chips.appendChild(b);
+    var b=document.createElement('button'); b.className='chip'; b.dataset.k=c.k; b.textContent=c.n;
+    b.onclick=function(){ activeCat = activeCat===c.k?'':c.k; render(); }; chips.appendChild(b);
   });
-  var unk = document.createElement('button'); unk.className='chip'; unk.dataset.k='__unk'; unk.textContent='不认识的';
-  unk.onclick=function(){ activeCat = activeCat==='__unk'?'':'_unk'; render(); };
-  chips.appendChild(unk);
 
-  var au = new Audio(); var list = [], idx = 0;
+  var au = new Audio();
   function play(url){ au.pause(); au.src = url; au.play().catch(function(){}); }
 
-  function card(it, i){
-    var d = document.createElement('div'); d.className='card'; d.dataset.i=i;
-    var s = document.createElement('div'); s.className='sheet';
-    var th = document.createElement('div'); th.className='th'; th.textContent = it.t;
-    s.appendChild(th);
-    if (it.r) { var ro=document.createElement('div'); ro.className='ro'; ro.textContent=it.r; s.appendChild(ro); }
-    if (it.z) { var z=document.createElement('div'); z.className='z'; z.textContent=it.z; s.appendChild(z); }
-    var l = document.createElement('div'); l.className='listen';
-    var b1=document.createElement('button'); b1.className='main'; b1.textContent='🔊 听单词';
-    b1.onclick=function(e){ e.stopPropagation(); if(it.a) play(BASE+it.a); };
+  function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+
+  function card(it){
+    var d = el('div','card');
+    var know = KNOW[it.t];
+    if (know === 1) d.classList.add('know'); else if (know === 0) d.classList.add('unk');
+    var s = el('div','sheet');
+    s.appendChild(el('div','th', it.t));
+    if (it.r) s.appendChild(el('div','ro', it.r));
+    if (it.z) s.appendChild(el('div','z', it.z));
+    var l = el('div','listen');
+    var b1 = el('button','', '🔊 单词');
+    b1.onclick = function(e){ e.stopPropagation(); if(it.a) play(BASE+it.a); };
     l.appendChild(b1);
-    if (it.b) { var b2=document.createElement('button'); b2.textContent='🔊 听例句'; b2.onclick=function(e){ e.stopPropagation(); play(BASE+it.b); }; l.appendChild(b2); }
+    if (it.b) { var b2 = el('button','', '🔊 例句'); b2.onclick=function(e){ e.stopPropagation(); play(BASE+it.b); }; l.appendChild(b2); }
     s.appendChild(l);
     if (it.e) {
-      var sec = document.createElement('div'); sec.className='sec';
-      var lab=document.createElement('div'); lab.className='lab'; lab.textContent='例句';
-      var ex=document.createElement('div'); ex.className='ex'; ex.textContent=it.e;
-      sec.appendChild(lab); sec.appendChild(ex);
-      if (it.ez) { var ez=document.createElement('div'); ez.className='ez'; ez.textContent=it.ez; sec.appendChild(ez); }
+      var sec = el('div','sec');
+      sec.appendChild(el('div','lab','例句'));
+      sec.appendChild(el('div','ex', it.e));
+      if (it.ez) sec.appendChild(el('div','ez', it.ez));
       s.appendChild(sec);
     }
-    var note=document.createElement('div'); note.className='note'; note.textContent='已标记为不认识，滑动时会再出现';
-    s.appendChild(note);
-    if (KNOW[it.t]===0) { note.classList.add('show'); d.style.opacity='.92'; }
+    var m = el('div','mini');
+    var bk = el('button','know', '认识'), bu = el('button','unk', '不认识');
+    if (know === 1) bk.classList.add('on');
+    if (know === 0) bu.classList.add('on');
+    function set(v){
+      KNOW[it.t] = v; saveKnow();
+      d.classList.toggle('know', v===1); d.classList.toggle('unk', v===0);
+      bk.classList.toggle('on', v===1); bu.classList.toggle('on', v===0);
+      if (activeCat === '_unk' && v === 1) { d.remove(); updateCnt(); }
+    }
+    bk.onclick = function(e){ e.stopPropagation(); set(1); };
+    bu.onclick = function(e){ e.stopPropagation(); set(0); };
+    m.appendChild(bk); m.appendChild(bu); s.appendChild(m);
     d.appendChild(s);
     return d;
   }
 
+  var shown = 0;
+  function updateCnt(){ cnt.textContent = shown + ' / ' + (activeCat === '_unk' ? Object.keys(KNOW).filter(function(k){return KNOW[k]===0;}).length : ITEMS.filter(function(x){ return !activeCat || x.c===activeCat; }).length); }
+
   function render(){
     var items = ITEMS.filter(function(it){ return !activeCat || (activeCat==='_unk' ? KNOW[it.t]===0 : it.c===activeCat); });
-    // 「不认识的」排到前面，其余保持原顺序
+    // 标记为不认识的排前面
     var rank = function(x){ return KNOW[x.t]===0 ? 0 : 1; };
-    list = items.slice().sort(function(a,b){ return rank(a)-rank(b); });
-    deck.innerHTML=''; idx=0;
-    if (!list.length) { var e=document.createElement('div'); e.className='empty'; e.innerHTML='这个分类里没有卡片'; deck.appendChild(e); updateCnt(); return; }
-    list.forEach(function(it,i){ deck.appendChild(card(it,i)); });
+    items = items.slice().sort(function(a,b){ return rank(a)-rank(b); });
+    deck.innerHTML=''; shown = items.length;
     Array.prototype.forEach.call(chips.children, function(c){
-      c.classList.toggle('on', c===all ? activeCat==='' : (c.dataset.k==='__unk' ? activeCat==='_unk' : c.dataset.k===activeCat));
+      var k = c.dataset.k || '';
+      c.classList.toggle('on', activeCat==='' ? !c.dataset.k : k === activeCat);
     });
-    deck.scrollTop = 0; updateCnt();
+    if (!items.length) { deck.appendChild(el('div','empty','这个分类里没有卡片')); updateCnt(); return; }
+    var frag = document.createDocumentFragment();
+    items.forEach(function(it){ frag.appendChild(card(it)); });
+    deck.appendChild(frag);
+    updateCnt();
+    window.scrollTo(0,0);
   }
-  function updateCnt(){ cnt.textContent = (idx+1) + ' / ' + list.length; }
-  deck.addEventListener('scroll', function(){
-    var h = deck.clientHeight, i = Math.round(deck.scrollTop / h);
-    if (i !== idx) { idx = i; updateCnt(); }
-  }, {passive:true});
-
-  function mark(v){
-    var it = list[idx]; if (!it) return;
-    if (v === 1) { KNOW[it.t]=1; } else { KNOW[it.t]=0; }
-    saveKnow();
-    var cur = deck.querySelector('.card[data-i="'+idx+'"] .note');
-    if (cur) cur.classList.toggle('show', v===0);
-    // 滑到下一张
-    deck.scrollTo({ top: (idx+1) * deck.clientHeight, behavior: 'smooth' });
-  }
-  document.getElementById('btnYes').onclick = function(){ mark(1); };
-  document.getElementById('btnNo').onclick = function(){ mark(0); };
-
   render();
 })();
 </script>
